@@ -3,6 +3,8 @@
 #include <vector>
 #include <algorithm>
 #include <random>
+
+#include <array>
 using namespace std;
 
 struct Cards {
@@ -14,13 +16,13 @@ vector<Cards> makeDeck();
 string toString(const Cards& c);
 bool isFlush(const vector<Cards>& hand);
 bool isStraight(const vector<Cards>& hand);
-
+vector<int> groupSizes(const vector<Cards>& hand);
+string handName(const vector<Cards>& hand);
+vector<int> handScore(const vector<Cards>& hand);
+vector<int> bestScore(const vector<Cards>& player, const vector<Cards>& board);
 
 
 int main() {
-    Cards aceOfSpades{14, 3};
-    Cards sevenOfHearts{7, 2};
-
     vector<Cards> deck = makeDeck();
     mt19937 rng(42);
     shuffle(deck.begin(),deck.end(),rng);
@@ -46,21 +48,8 @@ int main() {
     }
     cout << "\n";
 
-    cout << "player 2: ";
-    for ( const Cards& c : player2){
-        cout << toString(c) << " ";
-    }
-    cout << "\n";
-
-    cout << "Deck size: " << deck.size() << "\n";
-    cout << isFlush(board) << "\n";
-    vector<Cards> run  = {{9,0}, {5,1}, {7,2}, {6,3}, {8,0}};
-    vector<Cards> gap  = {{2,0}, {3,1}, {4,2}, {5,3}, {7,0}};
-    vector<Cards> low  = {{14,0}, {2,1}, {3,2}, {4,3}, {5,0}};
-    vector<Cards> wrap = {{12,0}, {13,1}, {14,2}, {2,3}, {3,0}};
-    cout << isStraight(run) << " " << isStraight(gap) << "\n";
-    cout << isStraight(low) << " " << isStraight(wrap) << "\n";
-
+    
+    
     return 0;
 }
 
@@ -94,10 +83,78 @@ bool isStraight(const vector<Cards>& hand) {
         ranks.push_back(c.rank);
     }
     sort(ranks.begin(),ranks.end());
-    vector<int> wheel = {2, 3, 4, 5, 14};
+    vector<int> wheel = {2, 3, 4, 5, 14}; // case for ace and 12345..
     if(wheel == ranks) return true;
     for(int i = 1; i<5; i++){
         if(ranks[i] != ranks[i-1]+1) return false;
     } 
     return true;
 }
+
+vector<int> groupSizes(const vector<Cards>& hand){
+    array<int,15> count{};
+    for(const Cards& c:hand){
+        count[c.rank]++;
+    }
+    vector<int> groups;
+    for(int n:count){
+        if(n>=1)groups.push_back(n);
+    }
+    sort(groups.rbegin(),groups.rend());
+    return groups;
+}
+string handName(const vector<Cards>& hand){
+    bool flush = isFlush(hand);
+    bool straight = isStraight (hand);
+    vector<int> g = groupSizes(hand);
+
+    if(flush && straight) return "Straight Flush";
+    if(g[0] == 4) return "Four of a Kind";
+    if(g[0] == 3 && g[1] == 2) return "Full house";
+    if(flush) return "Flush";
+    if(straight) return "Straight";
+    if(g[0] == 3) return "Three Of a kind";
+    if(g[0] == 2 && g[1] == 2) return "Two Pair";
+    if(g[0] == 2) return "Pair";
+    return "high card";
+}
+vector<int> handScore(const vector<Cards>& hand){
+    bool flush = isFlush(hand); bool straight = isStraight(hand);
+
+    array<int,15> count{};
+    for (const Cards& c : hand) count[c.rank]++;
+
+    vector<int> g = groupSizes(hand);
+    int category = 0; // for high caard
+    if (flush && straight)           category = 8;
+    else if (g[0] == 4)                 category = 7;
+    else if (g[0] == 3 && g[1] == 2)     category = 6;
+    else if (flush)                     category = 5;
+    else if (straight)                  category = 4;
+    else if (g[0] == 3)                  category = 3;
+    else if (g[0] == 2 && g[1] == 2)    category = 2;
+    else if (g[0] == 2)                 category = 1;
+    
+
+    vector<int> score = {category};
+    for(int size = 4 ; size>=1; size--){
+        for(int r= 14 ; r>=2 ; r--){
+            if(count[r] == size) score.push_back(r);
+        }
+    }
+    if (straight && count[14] && count[2]) score = {category, 5};
+
+    return score;
+}
+// vector<int> bestScore(const vector<Cards>& player2, const vector<Cards>& board) {
+//     vector <int> all = player2;
+
+//     all.insert(all.end(),board.begin(),board.end());
+//     vector<int> best;
+//     for
+
+
+
+
+
+// }
