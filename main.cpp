@@ -1,6 +1,8 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <algorithm>
+#include <random>
 using namespace std;
 
 struct Cards {
@@ -14,12 +16,39 @@ int main() {
     Cards aceOfSpades{14, 3};
     Cards sevenOfHearts{7, 2};
 
-    cout << aceOfSpades.rank << " " << aceOfSpades.suits << '\n';
-
     vector<Cards> deck = makeDeck();
-    cout << deck.size() << '\n';
-    cout << deck[0].rank << " " << deck[0].suits << '\n';
-    cout << toString(sevenOfHearts);
+    mt19937 rng(42);
+    shuffle(deck.begin(),deck.end(),rng);
+    
+    vector <Cards> player1, player2, board;
+
+    for(int i =0 ; i<2; i++){
+        player1.push_back(deck.back());
+        deck.pop_back();
+    }
+    for(int i =0 ; i<2; i++){
+        player2.push_back(deck.back());
+        deck.pop_back();
+    }
+    for(int i =0 ; i<5; i++){
+        board.push_back(deck.back());
+        deck.pop_back();
+    }
+
+    cout << "player 1: ";
+    for ( const Cards& c : player1){
+        cout << toString(c) << " ";
+    }
+    cout << "\n";
+
+    cout << "player 2: ";
+    for ( const Cards& c : player2){
+        cout << toString(c) << " ";
+    }
+    cout << "\n";
+
+    cout << "Deck size: " << deck.size() << "\n";
+    
     return 0;
 }
 
