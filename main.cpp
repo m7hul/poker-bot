@@ -56,7 +56,11 @@ int main() {
     cout << isFlush(board) << "\n";
     vector<Cards> run  = {{9,0}, {5,1}, {7,2}, {6,3}, {8,0}};
     vector<Cards> gap  = {{2,0}, {3,1}, {4,2}, {5,3}, {7,0}};
+    vector<Cards> low  = {{14,0}, {2,1}, {3,2}, {4,3}, {5,0}};
+    vector<Cards> wrap = {{12,0}, {13,1}, {14,2}, {2,3}, {3,0}};
     cout << isStraight(run) << " " << isStraight(gap) << "\n";
+    cout << isStraight(low) << " " << isStraight(wrap) << "\n";
+
     return 0;
 }
 
@@ -90,8 +94,10 @@ bool isStraight(const vector<Cards>& hand) {
         ranks.push_back(c.rank);
     }
     sort(ranks.begin(),ranks.end());
+    vector<int> wheel = {2, 3, 4, 5, 14};
+    if(wheel == ranks) return true;
     for(int i = 1; i<5; i++){
         if(ranks[i] != ranks[i-1]+1) return false;
-    }
+    } 
     return true;
 }
