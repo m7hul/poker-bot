@@ -48,8 +48,29 @@ int main() {
     }
     cout << "\n";
 
+    cout << "player 2: ";
+    for ( const Cards& c : player2){
+        cout << toString(c) << " ";
+    }
+    cout << "\n";
+
+    cout << "board: ";
+    for(const Cards& c : board){
+        cout << toString(c) << " ";
+    }
+    cout << "\n";
     
-    
+    vector <int> bestscore1 = bestScore(player1,board);
+    vector <int> bestscore2 = bestScore(player2,board);
+
+    if(bestscore1>bestscore2){
+        cout << "player 1 wins";
+    }
+    else if (bestscore2 > bestscore1){
+        cout << "player 2 wins";
+    } else{
+        cout << " Its a tie";
+    }
     return 0;
 }
 
@@ -146,15 +167,20 @@ vector<int> handScore(const vector<Cards>& hand){
 
     return score;
 }
-// vector<int> bestScore(const vector<Cards>& player2, const vector<Cards>& board) {
-//     vector <int> all = player2;
+vector<int> bestScore(const vector<Cards>& player, const vector<Cards>& board) {
+    vector <Cards> all = player;
 
-//     all.insert(all.end(),board.begin(),board.end());
-//     vector<int> best;
-//     for
-
-
-
-
-
-// }
+    all.insert(all.end(),board.begin(),board.end());
+    vector<int> best;
+    for(int i = 0 ; i<7 ; i++){
+        for(int j= i+1 ; j<7 ; j++){
+            vector<Cards> hand;
+            for(int k=0 ; k<7 ; k++){
+                if(k != i && k!=j) hand.push_back(all[k]);
+            }
+            vector<int> score = handScore(hand);
+            if(score > best) best = score;
+        }
+    }
+    return best;
+}
